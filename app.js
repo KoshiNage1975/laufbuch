@@ -1052,5 +1052,5 @@ bind();
 showView(TITLES[ui.view] ? ui.view : 'overview');
 
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('sw.js').catch(() => { /* offline-Funktion nicht verfügbar */ });
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => { /* offline-Funktion nicht verfügbar */ });
 }
