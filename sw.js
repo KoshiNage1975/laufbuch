@@ -1,6 +1,6 @@
 // Service Worker: macht die App offline nutzbar.
 // Bei Änderungen an der App die Versionsnummer erhöhen.
-const CACHE = 'laufbuch-v2';
+const CACHE = 'laufbuch-v3';
 const FILES = [
   './', './index.html', './styles.css', './app.js', './charts.js',
   './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png',
