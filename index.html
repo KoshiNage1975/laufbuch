@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fcfcfb">
+  <meta name="description" content="Laufbuch – Läufe eintragen und auswerten">
+  <title>Laufbuch</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <h1 id="title">Übersicht</h1>
+  </header>
+
+  <main>
+    <!-- ÜBERSICHT -->
+    <section id="view-overview" class="view">
+      <div class="filters" id="filters">
+        <label class="filter"><span>Zeitraum</span><select id="f-range"></select></label>
+        <label class="filter"><span>Art</span><select id="f-type"></select></label>
+        <label class="filter"><span>Strecke</span><select id="f-route"></select></label>
+      </div>
+
+      <div id="backup-hint"></div>
+      <div id="overview-empty" class="empty" hidden></div>
+
+      <div id="overview-content">
+        <div class="tiles" id="tiles"></div>
+
+        <article class="card" id="card-volume">
+          <div class="card-head">
+            <div>
+              <h2>Umfang</h2>
+              <p class="sub" id="vol-sub"></p>
+            </div>
+            <button class="link-btn" data-table="card-volume">Tabelle</button>
+          </div>
+          <div class="controls">
+            <div class="seg" id="vol-period" role="group" aria-label="Zeiteinheit">
+              <button data-v="week">Woche</button><button data-v="month">Monat</button><button data-v="year">Jahr</button>
+            </div>
+            <select id="vol-metric" aria-label="Kennzahl"></select>
+          </div>
+          <div class="legend" id="vol-legend"></div>
+          <div class="chart" id="vol-chart"></div>
+          <div class="table-wrap" hidden></div>
+        </article>
+
+        <article class="card" id="card-trend">
+          <div class="card-head">
+            <div>
+              <h2>Verlauf</h2>
+              <p class="sub" id="trend-sub"></p>
+            </div>
+            <button class="link-btn" data-table="card-trend">Tabelle</button>
+          </div>
+          <div class="controls">
+            <select id="trend-metric" aria-label="Kennzahl"></select>
+          </div>
+          <div class="legend" id="trend-legend"></div>
+          <div class="chart" id="trend-chart"></div>
+          <div class="table-wrap" hidden></div>
+        </article>
+
+        <article class="card" id="card-scatter">
+          <div class="card-head">
+            <div>
+              <h2>Zusammenhang</h2>
+              <p class="sub">Jeder Punkt ist ein Lauf</p>
+            </div>
+            <button class="link-btn" data-table="card-scatter">Tabelle</button>
+          </div>
+          <div class="controls">
+            <label class="inline">X <select id="sc-x"></select></label>
+            <label class="inline">Y <select id="sc-y"></select></label>
+          </div>
+          <div class="chart" id="sc-chart"></div>
+          <div class="table-wrap" hidden></div>
+        </article>
+
+        <article class="card" id="card-best">
+          <div class="card-head">
+            <div>
+              <h2>Bestwerte</h2>
+              <p class="sub">Im gewählten Zeitraum</p>
+            </div>
+          </div>
+          <div id="best"></div>
+        </article>
+
+        <article class="card" id="card-years">
+          <div class="card-head">
+            <div>
+              <h2>Jahre</h2>
+              <p class="sub">Alle Läufe, unabhängig von den Filtern oben</p>
+            </div>
+          </div>
+          <div class="table-scroll" id="years"></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- LÄUFE -->
+    <section id="view-runs" class="view" hidden>
+      <input type="search" id="search" class="search" placeholder="Suchen: Strecke, Schuh, Notiz …" autocomplete="off">
+      <div id="run-list"></div>
+    </section>
+
+    <!-- KALENDER -->
+    <section id="view-calendar" class="view" hidden>
+      <article class="card">
+        <div class="cal-head">
+          <button class="icon-btn" id="cal-prev" aria-label="Vorheriger Monat">‹</button>
+          <div class="cal-title">
+            <h2 id="cal-title"></h2>
+            <p class="sub" id="cal-sum"></p>
+          </div>
+          <button class="icon-btn" id="cal-next" aria-label="Nächster Monat">›</button>
+        </div>
+        <div class="cal-grid" id="cal-grid"></div>
+        <div class="cal-legend" id="cal-legend"></div>
+      </article>
+      <div id="cal-day"></div>
+    </section>
+
+    <!-- DATEN -->
+    <section id="view-data" class="view" hidden>
+      <article class="card">
+        <h2>Sicherung &amp; Export</h2>
+        <p class="sub" id="export-info"></p>
+        <div class="btn-grid">
+          <button class="btn primary" id="exp-json">Backup speichern</button>
+          <button class="btn" id="share-json">Backup teilen …</button>
+          <button class="btn" id="exp-csv">CSV für Excel</button>
+          <button class="btn" id="share-csv">CSV teilen …</button>
+        </div>
+        <p class="hint">„Speichern“ legt die Datei im Ordner <b>Downloads</b> ab. Mit „Teilen“ kannst du sie z. B. per E-Mail oder an Google Drive schicken.</p>
+      </article>
+
+      <article class="card">
+        <h2>Importieren / Wiederherstellen</h2>
+        <p class="sub">Backup-Datei (.json) oder CSV aus dieser App. Vorhandene Läufe bleiben erhalten.</p>
+        <label class="btn file-btn">Datei auswählen …<input type="file" id="imp-file" accept=".json,.csv,application/json,text/csv" hidden></label>
+      </article>
+
+      <article class="card">
+        <h2>Schuhe</h2>
+        <div id="shoes"></div>
+      </article>
+
+      <article class="card">
+        <h2>Beispieldaten</h2>
+        <p class="sub">Zum Ausprobieren der Diagramme. Lassen sich jederzeit wieder entfernen.</p>
+        <div class="btn-grid">
+          <button class="btn" id="sample-add">Beispieldaten laden</button>
+          <button class="btn" id="sample-del">Beispieldaten entfernen</button>
+        </div>
+      </article>
+
+      <article class="card">
+        <h2>Speicher</h2>
+        <p class="sub" id="storage-info"></p>
+        <button class="btn danger" id="wipe">Alle Daten löschen</button>
+      </article>
+      <p class="version">Laufbuch · Version 1.1</p>
+    </section>
+  </main>
+
+  <button class="fab" id="fab" aria-label="Lauf eintragen">
+    <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+  </button>
+
+  <nav class="tabbar" id="tabbar">
+    <button data-view="overview" class="active">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" /></svg>
+      <span>Übersicht</span>
+    </button>
+    <button data-view="runs">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" /></svg>
+      <span>Läufe</span>
+    </button>
+    <button data-view="calendar">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /></svg>
+      <span>Kalender</span>
+    </button>
+    <button data-view="data">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3" /><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3" /></svg>
+      <span>Daten</span>
+    </button>
+  </nav>
+
+  <!-- EINGABE-FORMULAR -->
+  <dialog id="run-dialog">
+    <form id="run-form" novalidate>
+      <header class="sheet-head">
+        <button type="button" class="icon-btn" id="form-close" aria-label="Schließen">✕</button>
+        <h2 id="form-title">Lauf eintragen</h2>
+        <button type="submit" class="btn primary small">Speichern</button>
+      </header>
+      <div class="sheet-body">
+        <p class="form-error" id="form-error" hidden></p>
+
+        <fieldset>
+          <legend>Lauf</legend>
+          <div class="row2">
+            <label>Datum<input type="date" name="date" required></label>
+            <label>Uhrzeit<input type="time" name="time"></label>
+          </div>
+          <label>Distanz (km)<input name="distance" inputmode="decimal" placeholder="z. B. 8,5" autocomplete="off"></label>
+          <div class="field-label">Dauer</div>
+          <div class="row3">
+            <label class="mini">Std<input name="dh" inputmode="numeric" placeholder="0" autocomplete="off"></label>
+            <label class="mini">Min<input name="dm" inputmode="numeric" placeholder="45" autocomplete="off"></label>
+            <label class="mini">Sek<input name="ds" inputmode="numeric" placeholder="00" autocomplete="off"></label>
+          </div>
+          <p class="live" id="live-pace">Tempo: –</p>
+          <label>Art<select name="type" id="form-type"></select></label>
+          <label>Strecke / Ort<input name="route" list="dl-route" autocomplete="off" placeholder="z. B. Rheinufer"></label>
+          <label>Schuh<input name="shoe" list="dl-shoe" autocomplete="off" placeholder="z. B. Pegasus 41"></label>
+        </fieldset>
+
+        <fieldset>
+          <legend>Körper &amp; Messwerte</legend>
+          <div class="row2">
+            <label>Puls Ø (bpm)<input name="hrAvg" inputmode="numeric" autocomplete="off"></label>
+            <label>Puls max (bpm)<input name="hrMax" inputmode="numeric" autocomplete="off"></label>
+          </div>
+          <div class="row2">
+            <label>Kalorien (kcal)<input name="calories" inputmode="numeric" autocomplete="off"></label>
+            <label>Höhenmeter (m)<input name="elevation" inputmode="numeric" autocomplete="off"></label>
+          </div>
+          <div class="row2">
+            <label>Schrittfrequenz (spm)<input name="cadence" inputmode="numeric" autocomplete="off"></label>
+            <label>Körpergewicht (kg)<input name="weight" inputmode="decimal" autocomplete="off"></label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Umstände</legend>
+          <div class="row2">
+            <label>Wetter<select name="weather" id="form-weather"></select></label>
+            <label>Temperatur (°C)<input name="temp" type="number" step="any" inputmode="decimal" autocomplete="off"></label>
+          </div>
+          <div class="field-label">Gefühl</div>
+          <div class="stars" id="stars">
+            <input type="radio" name="feeling" id="fe5" value="5"><label for="fe5" title="Super">★</label>
+            <input type="radio" name="feeling" id="fe4" value="4"><label for="fe4" title="Gut">★</label>
+            <input type="radio" name="feeling" id="fe3" value="3"><label for="fe3" title="Okay">★</label>
+            <input type="radio" name="feeling" id="fe2" value="2"><label for="fe2" title="Mäßig">★</label>
+            <input type="radio" name="feeling" id="fe1" value="1"><label for="fe1" title="Schlecht">★</label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Notizen</legend>
+          <textarea name="notes" rows="3" placeholder="Wie lief's?"></textarea>
+        </fieldset>
+
+        <button type="button" class="btn danger" id="form-delete" hidden>Lauf löschen</button>
+      </div>
+    </form>
+  </dialog>
+
+  <datalist id="dl-route"></datalist>
+  <datalist id="dl-shoe"></datalist>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
