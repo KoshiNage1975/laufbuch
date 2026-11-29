@@ -640,16 +640,9 @@ function renderData() {
 
 // ---------- Export ----------
 
-const CSV_COLS = [
-  ['Datum', r => r.date], ['Uhrzeit', r => r.time || ''],
-  ['Distanz_km', r => r.distance], ['Dauer', r => fmtDur(r.duration)], ['Dauer_s', r => r.duration],
-  ['Tempo_min_km', r => (pace(r) ? fmtPace(pace(r)) : '')], ['Art', r => typeOf(r).label],
-  ['Strecke', r => r.route], ['Schuh', r => r.shoe],
-  ['Puls_avg', r => r.hrAvg], ['Puls_max', r => r.hrMax], ['Kalorien', r => r.calories],
-  ['Hoehenmeter', r => r.elevation], ['Schrittfrequenz', r => r.cadence], ['Gewicht_kg', r => r.weight],
-  ['Wetter', r => r.weather], ['Temperatur_C', r => r.temp], ['Gefuehl', r => r.feeling],
-  ['Notizen', r => r.notes], ['ID', r => r.id],
-];
+// Gleiche Spalten wie die Excel-Tabelle: Datum, km, Minuten (dezimal, 33,75 = 33:45), min/km, km/h,
+// Gewicht und der Vermerk "shoes" beim ersten Lauf mit einem neuen Paar Schuhe
+const CSV_HEAD = ['Datum', 'km', 'min', 'min/km', 'km/h', 'Gewicht', 'Schuhe'];
 
 function csvCell(v) {
   if (v === null || v === undefined) return '';
@@ -659,8 +652,20 @@ function csvCell(v) {
 }
 
 function buildCsv() {
-  const lines = [CSV_COLS.map(c => c[0]).join(';')];
-  for (const r of runs.filter(r => !r.sample)) lines.push(CSV_COLS.map(([, f]) => csvCell(f(r))).join(';'));
+  const r2 = v => Math.round(v * 100) / 100;
+  const list = runs.filter(r => !r.sample)
+    .sort((a, b) => (a.date + (a.time || '')).localeCompare(b.date + (b.time || '')));
+  const lines = [CSV_HEAD.join(';')];
+  let shoe = '';
+  for (const r of list) {
+    const [y, m, d] = r.date.split('-');
+    const min = r.duration / 60;
+    const s = (r.shoe || '').trim();
+    const newShoe = s && s !== shoe;
+    if (s) shoe = s;
+    lines.push([`${d}.${m}.${y}`, r.distance, r2(min), r2(min / r.distance), r2(r.distance / (min / 60)),
+      r.weight, newShoe ? 'shoes' : ''].map(csvCell).join(';'));
+  }
   return '\uFEFF' + lines.join('\r\n');
 }
 
