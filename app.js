@@ -838,6 +838,11 @@ let editing = null;
 function setupForm() {
   fillSelect($('#form-type'), TYPES.map(t => [t.id, t.label]), 'locker');
   fillSelect($('#form-weather'), [['', '– keine Angabe –'], ...WEATHER.map(w => [w, w])], '');
+  // Dauer: Ziffern reichen, der Doppelpunkt kommt von selbst (3345 -> 33:45)
+  form.dur.addEventListener('input', () => { form.dur.value = fmtDurInput(form.dur.value); });
+  form.dur.addEventListener('change', () => {
+    if (/^\d{1,2}$/.test(form.dur.value)) form.dur.value = `${Number(form.dur.value)}:00`;
+  });
   form.addEventListener('input', livePace);
   // Stern erneut antippen = Auswahl aufheben
   $('#stars').addEventListener('click', e => {
@@ -858,9 +863,16 @@ function setupForm() {
   form.addEventListener('submit', e => { e.preventDefault(); saveForm(); });
 }
 
+// Die letzten zwei Ziffern sind Sekunden, davor stehen die Minuten (auch über 59)
+function fmtDurInput(text) {
+  const d = text.replace(/\D/g, '').slice(0, 5);
+  return d.length < 3 ? d : `${Number(d.slice(0, -2))}:${d.slice(-2)}`;
+}
+
+// Sekunden; NaN bei unmöglichen Sekunden (z. B. 33:75), eine Zahl ohne Doppelpunkt zählt als Minuten
 function durationFromForm() {
-  const h = parseNum(form.dh.value) || 0, m = parseNum(form.dm.value) || 0, s = parseNum(form.ds.value) || 0;
-  return Math.round(h * 3600 + m * 60 + s);
+  const [m, s = '0'] = form.dur.value.trim().split(':');
+  return Number(s) > 59 ? NaN : Number(m) * 60 + Number(s);
 }
 
 function livePace() {
@@ -887,9 +899,7 @@ function openForm(run = null, presetDate = null) {
     form.time.value = run.time || '';
     form.distance.value = run.distance != null ? nf(run.distance, 2).replace(/,?0+$/, '') : '';
     const d = run.duration || 0;
-    form.dh.value = Math.floor(d / 3600) || '';
-    form.dm.value = Math.floor((d % 3600) / 60);
-    form.ds.value = pad(d % 60);
+    form.dur.value = d ? `${Math.floor(d / 60)}:${pad(d % 60)}` : '';
     form.type.value = run.type || 'sonstiges';
     for (const k of ['route', 'shoe', 'weather', 'notes']) form[k].value = run[k] || '';
     for (const k of ['hrAvg', 'hrMax', 'calories', 'elevation', 'cadence', 'temp']) form[k].value = run[k] ?? '';
@@ -912,7 +922,8 @@ function saveForm() {
   const dur = durationFromForm();
   if (!form.date.value) errors.push('Bitte ein Datum angeben.');
   if (!(dist > 0)) errors.push('Bitte die Distanz in km angeben (z. B. 8,5).');
-  if (!(dur > 0)) errors.push('Bitte die Dauer angeben.');
+  if (Number.isNaN(dur)) errors.push('Dauer: Die Sekunden müssen zwischen 00 und 59 liegen (z. B. 33:45).');
+  else if (!(dur > 0)) errors.push('Bitte die Dauer in Minuten:Sekunden angeben (z. B. 33:45).');
   if (errors.length) {
     const el = $('#form-error');
     el.innerHTML = errors.map(esc).join('<br>');

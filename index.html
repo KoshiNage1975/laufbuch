@@ -167,7 +167,7 @@
         <p class="sub" id="storage-info"></p>
         <button class="btn danger" id="wipe">Alle Daten löschen</button>
       </article>
-      <p class="version">Laufbuch · Version 1.4</p>
+      <p class="version">Laufbuch · Version 1.5</p>
     </section>
   </main>
 
@@ -212,12 +212,7 @@
             <label>Uhrzeit<input type="time" name="time"></label>
           </div>
           <label>Distanz (km)<input name="distance" inputmode="decimal" placeholder="z. B. 8,5" autocomplete="off"></label>
-          <div class="field-label">Dauer</div>
-          <div class="row3">
-            <label class="mini">Std<input name="dh" inputmode="numeric" placeholder="0" autocomplete="off"></label>
-            <label class="mini">Min<input name="dm" inputmode="numeric" placeholder="45" autocomplete="off"></label>
-            <label class="mini">Sek<input name="ds" inputmode="numeric" placeholder="00" autocomplete="off"></label>
-          </div>
+          <label>Dauer (Min:Sek)<input name="dur" inputmode="numeric" placeholder="z. B. 33:45" autocomplete="off"></label>
           <p class="live" id="live-pace">Tempo: –</p>
           <label>Art<select name="type" id="form-type"></select></label>
           <label>Strecke / Ort<input name="route" list="dl-route" autocomplete="off" placeholder="z. B. Rheinufer"></label>
